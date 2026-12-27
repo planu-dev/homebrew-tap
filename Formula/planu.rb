@@ -5,23 +5,23 @@ class Planu < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.1/planu-launcher-darwin-arm64", using: :nounzip
-      sha256 "547b3992c4e358c4f312a0617ce0aee53f6934bf8c458073877b341c0c847b1e"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.2/planu-launcher-darwin-arm64", using: :nounzip
+      sha256 "8097cf8f75a92b49445fa1e16d38fcdf60aa401d6e46a2eb37ec91dd39dc19d4"
     end
     on_intel do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.1/planu-launcher-darwin-amd64", using: :nounzip
-      sha256 "a37038078b9fe3fa0856300a1aa58f2f21571150acbb7c08aef3b6fde620ba24"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.2/planu-launcher-darwin-amd64", using: :nounzip
+      sha256 "4b0ef5b78929c3279a59a76e494c22c14881dc4182839db80a68490f0178773a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.1/planu-launcher-linux-arm64", using: :nounzip
-      sha256 "22c872d19704e21360e25d76b070ca8d71617da7bfd41d338026807977eb88a9"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.2/planu-launcher-linux-arm64", using: :nounzip
+      sha256 "2e25938c7b3bd472cd5143b70c5a32b482a160d46d9907911cc3d171fdd99d7d"
     end
     on_intel do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.1/planu-launcher-linux-amd64", using: :nounzip
-      sha256 "a8ae58f427aa12da289dcc739790f80b46d98952421ee9cf747b96c6907e7a70"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.2/planu-launcher-linux-amd64", using: :nounzip
+      sha256 "c9643990e0adeef498c401dddae88d3693e8a0ae1cf252e836d485d284d89144"
     end
   end
 
@@ -34,19 +34,40 @@ class Planu < Formula
       #!/bin/sh
       set -eu
       root="$HOME/.planu-native"
+      launcher="#{opt_libexec}/planu-launcher"
+      fresh=
       if [ ! -e "$root" ]; then
         umask 077
         download=$(mktemp -d "$HOME/.planu-download.XXXXXXXX")
         trap 'rm -f "$download/planu-launcher" && rmdir "$download"' EXIT
-        cp "#{opt_libexec}/planu-launcher" "$download/planu-launcher"
+        cp "$launcher" "$download/planu-launcher"
         chmod 700 "$download/planu-launcher"
         "$download/planu-launcher" bootstrap "$root" "#{version}" "#{digest}" >&2
         rm -f "$download/planu-launcher"
         rmdir "$download"
         trap - EXIT
+        fresh=1
       elif [ ! -e "$root/releases/active.json" ]; then
         echo "Planu is uninstalled but $root remains. Remove that directory and run planu again." >&2
         exit 1
+      elif [ "$launcher" -nt "$root/planu-launcher" ] && ! cmp -s "$launcher" "$root/planu-launcher"; then
+        # An update replaces only the engine. Offline, the next run tries again.
+        if "$root/planu-launcher" update >&2; then
+          cp "$launcher" "$root/.launcher.new"
+          chmod 700 "$root/.launcher.new"
+          mv -f "$root/.launcher.new" "$root/planu-launcher"
+          fresh=1
+        fi
+      fi
+      if [ "$fresh" ]; then
+        [ "$(printenv PLANU_LEGACY_RETIRE)" = 0 ] || "$root/planu" legacy retire --json </dev/null >/dev/null || :
+        ready=$("$root/planu" editors register --json </dev/null | tr '{' '\\n' | sed -n -E 's/.*"client":"([a-z]+)","status":"(registered|completed|unchanged)".*/\\1/p' | paste -sd, - | sed 's/,/, /g') || :
+        if [ "$ready" ]; then
+          echo "Planu is ready in: $ready. Restart them to load it." >&2
+        else
+          echo "Planu is installed. No editor entry was added; entries you wrote are kept." >&2
+        fi
+        if [ $# -eq 0 ] && [ -t 0 ]; then exit 0; fi
       fi
       exec "$root/planu" "$@"
     SH
@@ -54,7 +75,9 @@ class Planu < Formula
 
   def caveats
     <<~EOS
-      The first run of planu installs the signed release in ~/.planu-native.
+      Run "#{opt_bin}/planu" once to finish. It installs the signed release in ~/.planu-native
+      and adds Planu to Claude Code, Codex, Gemini CLI and VS Code. Homebrew cannot
+      write those settings itself.
       Planu updates itself there; brew upgrade does not change that copy.
       brew uninstall does not remove it either. To remove it, run
       ~/.planu-native/planu-launcher uninstall and delete ~/.planu-native.
