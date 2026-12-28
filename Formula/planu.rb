@@ -5,23 +5,23 @@ class Planu < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.2/planu-launcher-darwin-arm64", using: :nounzip
-      sha256 "8097cf8f75a92b49445fa1e16d38fcdf60aa401d6e46a2eb37ec91dd39dc19d4"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.3/planu-launcher-darwin-arm64", using: :nounzip
+      sha256 "02e5f676b133a583a27fd2abe0bacbfda3c8d27d3792a582cb98cf978d6cfe2a"
     end
     on_intel do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.2/planu-launcher-darwin-amd64", using: :nounzip
-      sha256 "4b0ef5b78929c3279a59a76e494c22c14881dc4182839db80a68490f0178773a"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.3/planu-launcher-darwin-amd64", using: :nounzip
+      sha256 "58606c31eb569280c126811b24b337c72aa85948651d21441404ffdb29f0b396"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.2/planu-launcher-linux-arm64", using: :nounzip
-      sha256 "2e25938c7b3bd472cd5143b70c5a32b482a160d46d9907911cc3d171fdd99d7d"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.3/planu-launcher-linux-arm64", using: :nounzip
+      sha256 "433c3d3ed375273e700d6b85714a364adf7aebd2a23f502fd9177489462c4806"
     end
     on_intel do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.2/planu-launcher-linux-amd64", using: :nounzip
-      sha256 "c9643990e0adeef498c401dddae88d3693e8a0ae1cf252e836d485d284d89144"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v11.0.3/planu-launcher-linux-amd64", using: :nounzip
+      sha256 "bec80e37cb12edbfd6aa75444af70c9cec72170a405ca2d5f05a0f942fefcd21"
     end
   end
 
@@ -50,14 +50,6 @@ class Planu < Formula
       elif [ ! -e "$root/releases/active.json" ]; then
         echo "Planu is uninstalled but $root remains. Remove that directory and run planu again." >&2
         exit 1
-      elif [ "$launcher" -nt "$root/planu-launcher" ] && ! cmp -s "$launcher" "$root/planu-launcher"; then
-        # An update replaces only the engine. Offline, the next run tries again.
-        if "$root/planu-launcher" update >&2; then
-          cp "$launcher" "$root/.launcher.new"
-          chmod 700 "$root/.launcher.new"
-          mv -f "$root/.launcher.new" "$root/planu-launcher"
-          fresh=1
-        fi
       fi
       if [ "$fresh" ]; then
         [ "$(printenv PLANU_LEGACY_RETIRE)" = 0 ] || "$root/planu" legacy retire --json </dev/null >/dev/null || :
