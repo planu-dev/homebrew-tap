@@ -5,23 +5,23 @@ class Planu < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v12.2.0/planu-launcher-darwin-arm64", using: :nounzip
-      sha256 "62ba7652b51979e52869ee3c8693e89f5a7318741beb9f514a9e09f5e60a7b9a"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v12.3.0/planu-launcher-darwin-arm64", using: :nounzip
+      sha256 "29a0a2b575ac47488e9f4395229dcb374968b8232bf8c540de486344fcac5418"
     end
     on_intel do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v12.2.0/planu-launcher-darwin-amd64", using: :nounzip
-      sha256 "215511eacdd56c0f9b2b9d583051a91a1ddc5bc0bdd95e23a304cfbbdc70390e"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v12.3.0/planu-launcher-darwin-amd64", using: :nounzip
+      sha256 "1dfc3405d9140b8857a08e02e9b1133088e266fc945e82041f7d175321aa242c"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v12.2.0/planu-launcher-linux-arm64", using: :nounzip
-      sha256 "9409891fb7d3cdf081e0dc2af1a7192f1dac2efc1c98eea571acffdfd85a6c5f"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v12.3.0/planu-launcher-linux-arm64", using: :nounzip
+      sha256 "c48eaab2fd348eac9eabf15ae131a4a643261ba8d9df0154012801b495bca4d9"
     end
     on_intel do
-      url "https://github.com/planu-dev/planu-releases/releases/download/v12.2.0/planu-launcher-linux-amd64", using: :nounzip
-      sha256 "3132ecd3c8de00ca3244c69ced2a392be9b5f59c985418d4b1fee59b7dc053df"
+      url "https://github.com/planu-dev/planu-releases/releases/download/v12.3.0/planu-launcher-linux-amd64", using: :nounzip
+      sha256 "200739e007235828d79cc7e8ea57a114214e02a2738c028d35fb9d41b20766c3"
     end
   end
 
